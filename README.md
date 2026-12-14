@@ -30,15 +30,16 @@ Un **M5StickS3** (réf. K150) de M5Stack :
 
 ## Lancer le serveur
 
-**Pour tout le monde** : prendre le programme de son système dans `dist/` (après `make dist`) et double-cliquer dessus.
+**Pour tout le monde** : télécharger le programme de son système sur la [page des versions](https://github.com/lobre/ronron/releases/latest), puis le lancer.
 
-| Système | Fichier |
-|---|---|
-| Windows | `ronron-windows.exe` (cliquer sur « Autoriser » quand le pare-feu le demande) |
-| macOS (Apple Silicon) | `ronron-macos` |
-| Linux | `ronron-linux` |
+| Système | Fichier | Pour le lancer |
+|---|---|---|
+| Windows | `ronron-windows.exe` | Double-cliquer. Si Windows prévient, « Informations complémentaires » puis « Exécuter quand même ». Accepter le pare-feu, pour que les peluches trouvent le serveur. |
+| macOS (Apple Silicon : M1, M2…) | `ronron-macos.tar.gz` | Double-cliquer pour le décompresser, puis **clic droit sur `ronron-macos` → Ouvrir** la première fois (le programme n'est pas signé par Apple). |
+| macOS (Intel) | `ronron-macos-intel.tar.gz` | Pareil. |
+| Linux | `ronron-linux.tar.gz` (`-arm64` pour un Raspberry Pi) | Décompresser, puis lancer `./ronron-linux`. |
 
-Le navigateur s'ouvre sur http://localhost:8737. Si Ronron tourne déjà, un second double clic rouvre juste la page. Les données vont dans `ronron-data/`, à côté du programme. Laisser la fenêtre ouverte pendant que les peluches se mettent à jour.
+Le navigateur s'ouvre sur http://localhost:8737. Si Ronron tourne déjà, le relancer rouvre juste la page. Les données vont dans `ronron-data/`, à côté du programme. Laisser la fenêtre ouverte pendant que les peluches se mettent à jour.
 
 **Pour développer** (Go 1.26) :
 
@@ -46,6 +47,7 @@ Le navigateur s'ouvre sur http://localhost:8737. Si Ronron tourne déjà, un sec
 make run    # lance le serveur avec ./ronron-data
 make test   # tests
 make dist   # programmes Windows, Linux et macOS dans dist/
+make release  # les fichiers d'une version GitHub dans dist/release/
 ```
 
 Options : `-port 8737`, `-data <dossier>`, `-no-browser`.
