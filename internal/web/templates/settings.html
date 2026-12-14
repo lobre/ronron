@@ -1,0 +1,27 @@
+{{define "settings"}}{{template "head" "Réglages"}}
+<body data-init="@get('/sse/reglages')">
+{{template "nav"}}
+<main class="settings-page">
+  <h1 class="title">Réglages <span class="wiggle" aria-hidden="true">🔧</span></h1>
+
+  {{template "settings-live" .}}
+</main>
+{{template "foot"}}
+</body>
+</html>
+{{end}}
+
+{{define "settings-live"}}
+<section class="panel" id="settings-live">
+  <div class="panel-head"><h2><span aria-hidden="true">🖥️</span> Ce serveur Ronron</h2></div>
+  {{with server}}<dl class="facts">
+    <div><dt>Nom</dt><dd>{{.Name}}</dd></div>
+    <div><dt>Identifiant</dt><dd><code>{{.ID}}</code></dd></div>
+  </dl>{{end}}
+  <p>Les peluches le trouvent toutes seules sur le Wi-Fi de la maison, puis retiennent son identifiant : elles n'écoutent plus que lui. Pour ouvrir cette page depuis un téléphone :</p>
+  <ul class="addrs">
+    {{range .Addrs}}<li><code>http://{{.IP}}:{{$.Port}}</code>{{if eq .Link "wifi"}} <span class="link-kind">📶 Wi-Fi</span>{{else if eq .Link "cable"}} <span class="link-kind">🔌 câble</span>{{end}}</li>{{else}}<li class="muted">Pas de réseau trouvé : cet ordinateur est-il sur le Wi-Fi ?</li>{{end}}
+  </ul>
+  <p class="muted small">Les sons sont rangés dans <code>{{.DataDir}}</code>.</p>
+</section>
+{{end}}

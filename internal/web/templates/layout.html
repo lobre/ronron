@@ -1,0 +1,108 @@
+{{define "head"}}<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.}} · Ronron</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧸</text></svg>">
+<link rel="preload" href="/static/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/app.css">
+<script type="module" src="/static/datastar.js"></script>
+<script src="/static/app.js" defer></script>
+</head>
+{{end}}
+
+{{/* Floating decor and corner bubbles: no classic site header. */}}
+{{define "nav"}}
+<div class="sky" aria-hidden="true">
+  <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span>
+  <span class="star s1">✦</span><span class="star s2">✧</span><span class="star s3">✦</span><span class="star s4">✧</span>
+</div>
+<nav class="corners">
+  <a class="bubble-btn home" href="/" title="Toutes les peluches"><span aria-hidden="true">🏡</span><span class="label">Mes peluches</span></a>
+  {{with server}}<a class="bubble-btn gear" href="/reglages" title="Serveur Ronron « {{.Name}} » · identifiant {{.ID}} · Réglages" aria-label="Réglages du serveur Ronron {{.Name}}">
+    <span class="label server-name"><span class="muted">serveur</span> {{.Name}}</span><span class="gear-ico" aria-hidden="true">⚙️</span>
+  </a>{{end}}
+</nav>
+{{end}}
+
+{{define "foot"}}
+<div id="toasts" aria-live="polite"></div>
+{{end}}
+
+{{/* The plush, drawn as a teddy bear. Its stitched belly patch fills up
+     with the space used on the device. Expects a plushView. */}}
+{{define "teddy"}}
+<svg class="teddy fur-{{.ColorName}} lvl-{{.Level}}" viewBox="0 0 200 232" role="img" aria-label="{{.Name}}, rempli à {{.Pct}} %">
+  <defs><clipPath id="belly-{{.ID}}"><circle cx="100" cy="170" r="33"/></clipPath></defs>
+  <g class="bear">
+    <g class="ear ear-l"><circle cx="52" cy="44" r="25" class="fur"/><circle cx="52" cy="44" r="13" class="fur-in"/></g>
+    <g class="ear ear-r"><circle cx="148" cy="44" r="25" class="fur"/><circle cx="148" cy="44" r="13" class="fur-in"/></g>
+    <ellipse cx="72" cy="219" rx="22" ry="13" class="fur-dark"/>
+    <ellipse cx="128" cy="219" rx="22" ry="13" class="fur-dark"/>
+    <ellipse cx="100" cy="168" rx="62" ry="56" class="fur"/>
+    <ellipse cx="40" cy="160" rx="16" ry="26" class="fur-dark arm arm-l"/>
+    <ellipse cx="160" cy="160" rx="16" ry="26" class="fur-dark arm arm-r"/>
+    <circle cx="100" cy="170" r="36" class="patch"/>
+    <g clip-path="url(#belly-{{.ID}})">
+      <g transform="translate(0 {{.BellyY}})">
+        <path class="liquid wave" d="M40 0 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V80 H40 Z"/>
+      </g>
+    </g>
+    <circle cx="100" cy="170" r="36" class="stitch"/>
+    <circle cx="100" cy="84" r="56" class="fur"/>
+    <ellipse cx="100" cy="104" rx="25" ry="19" class="fur-in"/>
+    <g class="eyes"><circle cx="78" cy="76" r="6.5" class="ink"/><circle cx="122" cy="76" r="6.5" class="ink"/>
+      <circle cx="80" cy="74" r="2" class="shine"/><circle cx="124" cy="74" r="2" class="shine"/></g>
+    <ellipse cx="100" cy="96" rx="9" ry="6.5" class="ink"/>
+    <path d="M90 108 q10 9 20 0" class="mouth"/>
+    <circle cx="62" cy="98" r="8" class="cheek"/><circle cx="138" cy="98" r="8" class="cheek"/>
+  </g>
+</svg>
+{{end}}
+
+{{/* A sleeping teddy, for empty states. */}}
+{{define "teddy-sleep"}}
+<svg class="teddy sleeping fur-miel" viewBox="0 0 200 232" aria-hidden="true">
+  <g class="bear">
+    <circle cx="52" cy="44" r="25" class="fur"/><circle cx="52" cy="44" r="13" class="fur-in"/>
+    <circle cx="148" cy="44" r="25" class="fur"/><circle cx="148" cy="44" r="13" class="fur-in"/>
+    <ellipse cx="72" cy="219" rx="22" ry="13" class="fur-dark"/><ellipse cx="128" cy="219" rx="22" ry="13" class="fur-dark"/>
+    <ellipse cx="100" cy="168" rx="62" ry="56" class="fur"/>
+    <ellipse cx="40" cy="160" rx="16" ry="26" class="fur-dark"/><ellipse cx="160" cy="160" rx="16" ry="26" class="fur-dark"/>
+    <circle cx="100" cy="170" r="36" class="patch"/><circle cx="100" cy="170" r="36" class="stitch"/>
+    <circle cx="100" cy="84" r="56" class="fur"/>
+    <ellipse cx="100" cy="104" rx="25" ry="19" class="fur-in"/>
+    <path d="M70 78 q8 7 16 0 M114 78 q8 7 16 0" class="mouth"/>
+    <ellipse cx="100" cy="96" rx="9" ry="6.5" class="ink"/>
+    <circle cx="62" cy="98" r="8" class="cheek"/><circle cx="138" cy="98" r="8" class="cheek"/>
+  </g>
+  <text x="160" y="40" class="zzz">z</text><text x="174" y="22" class="zzz z2">z</text>
+</svg>
+{{end}}
+
+{{/* What the teddy says: synced or waiting for a restart. */}}
+{{define "speech"}}
+<div class="speech {{if .Releasing}}leaving{{else if .UpToDate}}happy{{else}}waiting{{end}}">
+  {{if .Releasing}}
+    <strong>Bientôt libre !</strong>
+    <span>À mon prochain démarrage, je pars léger.</span>
+    <span class="small">Vue {{ago .LastSeen}}{{if ge .Battery 0}} · {{battery .Battery}} {{.Battery}} %{{end}}</span>
+  {{else if .UpToDate}}
+    <strong>Je suis à jour !</strong>
+    <span>Vue {{ago .LastSeen}}{{if ge .Battery 0}} · {{battery .Battery}} {{.Battery}} %{{end}}</span>
+  {{else}}
+    <strong>Du nouveau pour moi !</strong>
+    <span>Rallume-moi près du Wi-Fi pour le recevoir.</span>
+    <span class="small">Vue {{ago .LastSeen}}{{if ge .Battery 0}} · {{battery .Battery}} {{.Battery}} %{{end}}</span>
+  {{end}}
+</div>
+{{end}}
+
+{{define "belly-text"}}
+<p class="belly-text">
+  {{if gt .Free 0}}Encore <strong>{{dur .Remaining}}</strong> de sons dans mon ventre
+  {{else}}<strong>Mon ventre est plein !</strong>{{end}}
+  <span class="small">{{size .Used}} / {{size quota}}</span>
+</p>
+{{end}}

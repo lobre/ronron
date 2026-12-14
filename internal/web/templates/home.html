@@ -1,0 +1,256 @@
+{{define "home"}}{{template "head" "Mes peluches"}}
+<body data-init="@get('/sse/accueil')">
+{{template "nav"}}
+<main class="home">
+  <h1 class="title">Mes peluches <span class="wiggle" aria-hidden="true">🎶</span></h1>
+  {{template "home-live" .}}
+  {{template "faq"}}
+</main>
+{{template "foot"}}
+</body>
+</html>
+{{end}}
+
+{{define "home-live"}}
+<div id="home-live">
+  {{if .Plushes}}
+  <ul class="family">
+    {{range $i, $p := .Plushes}}
+    <li class="friend" id="friend-{{.ID}}" style="--i: {{$i}}">
+      <a href="/peluche/{{.ID}}" class="friend-link">
+        {{template "teddy" .}}
+        <span class="ribbon">{{.Name}}</span>
+        <span class="friend-info">
+          {{len .Sounds}} son{{if ne (len .Sounds) 1}}s{{end}} · {{dur .Total}}
+          {{if .Releasing}}<span class="leaving-tag" title="Libération demandée : elle partira à son prochain démarrage">🕊️ bientôt libre</span>
+          {{else if not .UpToDate}}<span class="dot-wait" title="Du nouveau à envoyer">●</span>{{end}}
+        </span>
+      </a>
+    </li>
+    {{end}}
+  </ul>
+  {{else}}
+  <div class="empty-nest">
+    {{template "teddy-sleep"}}
+    <div class="cloud-card">
+      <h2>Personne pour l'instant…</h2>
+      <ol class="how">
+        <li><span>💻</span>Laisse le serveur Ronron allumé sur cet ordi.</li>
+        <li><span>📶</span>Allume une peluche. La première fois, elle crée son propre Wi-Fi « Ronron-… » : connecte-toi dessus avec un téléphone et choisis le Wi-Fi de la maison.</li>
+        <li><span>✨</span>Elle arrive ici toute seule !</li>
+      </ol>
+    </div>
+  </div>
+  {{end}}
+</div>
+{{end}}
+
+{{define "faq"}}
+<section class="faq" aria-label="Questions">
+  <h2 class="faq-title">Des questions ? <span aria-hidden="true">💭</span></h2>
+  <ul class="faq-list">
+    <li><button type="button" class="faq-pill" data-on:click="document.getElementById('faq-marche').showModal()"><span class="tip-badge b-pink" aria-hidden="true">🧸</span><span>Comment ça marche ?</span></button></li>
+    <li><button type="button" class="faq-pill" data-on:click="document.getElementById('faq-debut').showModal()"><span class="tip-badge b-butter" aria-hidden="true">✨</span><span>La toute première fois</span></button></li>
+    <li><button type="button" class="faq-pill" data-on:click="document.getElementById('faq-maison').showModal()"><span class="tip-badge" aria-hidden="true">🏡</span><span>La peluche change de maison ?</span></button></li>
+    <li><button type="button" class="faq-pill" data-on:click="document.getElementById('faq-serveur').showModal()"><span class="tip-badge b-lilac" aria-hidden="true">🖥️</span><span>Changer de serveur Ronron ?</span></button></li>
+    <li><button type="button" class="faq-pill" data-on:click="document.getElementById('faq-sons').showModal()"><span class="tip-badge b-butter" aria-hidden="true">🔁</span><span>Les deux modes d'un son</span></button></li>
+    <li><button type="button" class="faq-pill" data-on:click="document.getElementById('faq-sieste').showModal()"><span class="tip-badge b-lilac" aria-hidden="true">😴</span><span>La sieste et le réveil au bruit</span></button></li>
+    <li><button type="button" class="faq-pill" data-on:click="document.getElementById('faq-zero').showModal()"><span class="tip-badge b-pink" aria-hidden="true">🧽</span><span>Remettre la peluche à zéro</span></button></li>
+  </ul>
+</section>
+
+{{template "faq-marche"}}
+{{template "faq-zero"}}
+{{template "faq-sons"}}
+{{template "faq-sieste"}}
+
+<dialog id="faq-debut" class="sheet faq-sheet" data-on:click="evt.target === el && el.close()">
+  <button type="button" class="close" aria-label="Fermer" data-on:click="el.closest('dialog').close()">✕</button>
+  <h2>La toute première fois <span aria-hidden="true">✨</span></h2>
+  <ol class="steps">
+    <li><span class="n">1</span><span class="e" aria-hidden="true">🔌</span><p><strong>Recharge</strong> la peluche.</p></li>
+    <li><span class="n">2</span><span class="e" aria-hidden="true">💻</span><p>Garde <strong>cet ordi allumé</strong>, sur le Wi-Fi.</p></li>
+    <li><span class="n">3</span><span class="e" aria-hidden="true">⏻</span><p><strong>Allume-la</strong> : elle crée le Wi-Fi « Ronron-… ».</p></li>
+    <li><span class="n">4</span><span class="e" aria-hidden="true">📱</span><p>Avec un téléphone, <strong>connecte-toi</strong> à « Ronron-… » et choisis ton Wi-Fi.</p></li>
+    <li><span class="n">5</span><span class="e" aria-hidden="true">🧸</span><p>Elle <strong>apparaît ici</strong> : choisis-lui des sons.</p></li>
+    <li><span class="n">6</span><span class="e" aria-hidden="true">🔄</span><p><strong>Rallume-la</strong> : elle prend ses sons et joue.</p></li>
+  </ol>
+</dialog>
+
+<dialog id="faq-maison" class="sheet faq-sheet" data-on:click="evt.target === el && el.close()">
+  <button type="button" class="close" aria-label="Fermer" data-on:click="el.closest('dialog').close()">✕</button>
+  <h2>La peluche change de maison <span aria-hidden="true">🏡</span></h2>
+  <ol class="how">
+    <li><span>1</span><span>Allume la peluche en <strong>tenant le bouton du côté</strong>.</span></li>
+    <li><span>2</span><span>Avec un téléphone, connecte-toi au Wi-Fi <strong>« Ronron-… »</strong>.</span></li>
+    <li><span>3</span><span>Choisis le nouveau Wi-Fi et son mot de passe. C'est tout !</span></li>
+  </ol>
+  <p class="faq-note">💭 Elle se souvient de 5 maisons et choisit toute seule. Sans Wi-Fi connu, elle joue les sons qu'elle a déjà.</p>
+</dialog>
+
+<dialog id="faq-serveur" class="sheet faq-sheet" data-on:click="evt.target === el && el.close()">
+  <button type="button" class="close" aria-label="Fermer" data-on:click="el.closest('dialog').close()">✕</button>
+  <h2>Changer de serveur Ronron ? <span aria-hidden="true">🖥️</span></h2>
+  <ol class="how">
+    <li><span>1</span><span>Démarre le nouveau serveur Ronron, sur le Wi-Fi de la maison.</span></li>
+    <li><span>2</span><span>Allume la peluche en <strong>tenant le gros bouton</strong>, jusqu'à lire « Nouveau serveur ».</span></li>
+    <li><span>3</span><span>Choisis-lui des sons sur le nouveau, puis rallume-la.</span></li>
+  </ol>
+  <p class="faq-note">💭 Sans ce geste, elle reste fidèle à son serveur : un autre, même dans la maison, ne peut pas changer ses sons.</p>
+</dialog>
+{{end}}
+
+{{/* Shown from the home page and from a plush's page. */}}
+{{define "faq-sons"}}
+<dialog id="faq-sons" class="sheet faq-sheet" data-on:click="evt.target === el && el.close()">
+  <button type="button" class="close" aria-label="Fermer" data-on:click="el.closest('dialog').close()">✕</button>
+  <h2>Les deux modes d'un son <span aria-hidden="true">🔁☀️</span></h2>
+  <p class="faq-lead center">Sur la page d'une peluche, chaque son a deux petits boutons.</p>
+  <div class="mode-cards">
+    <div class="mode-card m-loop">
+      <span class="mode-icon" aria-hidden="true">🔁</span>
+      <h3>En boucle</h3>
+      <p>Pour un bruit doux qui berce toute la nuit.</p>
+    </div>
+    <div class="mode-card m-sun">
+      <span class="mode-icon" aria-hidden="true">☀️</span>
+      <h3>Pas de dodo</h3>
+      <p>Pour une comptine qu'on écoute jusqu'au bout.</p>
+    </div>
+  </div>
+  <p class="faq-note center">Les deux ensemble : la comptine tourne en boucle. Pour y aller, double-clique sur le gros bouton.</p>
+</dialog>
+{{end}}
+
+{{define "faq-sieste"}}
+<dialog id="faq-sieste" class="sheet faq-sheet" data-on:click="evt.target === el && el.close()">
+  <button type="button" class="close" aria-label="Fermer" data-on:click="el.closest('dialog').close()">✕</button>
+  <h2>La sieste et le réveil au bruit <span aria-hidden="true">😴</span></h2>
+  <ol class="how">
+    <li><span>1</span><span>Après la <strong>pause automatique</strong>, la musique s'arrête doucement.</span></li>
+    <li><span>2</span><span>La peluche <strong>écoute</strong> : si l'enfant pleure ou appelle, la musique repart.</span></li>
+    <li><span>3</span><span>Si tout reste calme, elle <strong>s'endort</strong>.</span></li>
+  </ol>
+  <p class="faq-note">🎚️ Pour régler, double-clique sur le bouton du côté : l'écran montre ce qu'elle entend.</p>
+  <p class="faq-note">📶 Elle note ses siestes si elle a trouvé le Wi-Fi en s'allumant.</p>
+</dialog>
+{{end}}
+
+{{define "faq-zero"}}
+<dialog id="faq-zero" class="sheet faq-sheet" data-on:click="evt.target === el && el.close()">
+  <button type="button" class="close" aria-label="Fermer" data-on:click="el.closest('dialog').close()">✕</button>
+  <h2>Remettre la peluche à zéro <span aria-hidden="true">🧽</span></h2>
+  <div class="mode-cards">
+    <div class="mode-card m-dove">
+      <span class="mode-icon" aria-hidden="true">🕊️</span>
+      <h3>La libérer</h3>
+      <p>En bas de sa page. Elle oublie ses sons et ce serveur, mais garde ses Wi-Fi.</p>
+    </div>
+    <div class="mode-card m-boom">
+      <span class="mode-icon" aria-hidden="true">🧨</span>
+      <h3>Tout effacer</h3>
+      <p>Tiens les deux boutons en l'allumant, jusqu'à la fin du 3, 2, 1. Elle redevient comme neuve.</p>
+    </div>
+  </div>
+  <p class="faq-note center">Après « tout effacer », il faut la reconnecter comme <a href="#" data-on:click__prevent="el.closest('dialog').close(); document.getElementById('faq-debut').showModal()">la toute première fois</a>.</p>
+</dialog>
+{{end}}
+
+{{define "faq-marche"}}
+<dialog id="faq-marche" class="sheet faq-sheet wide" data-signals="{part: 'gros'}" data-on:click="evt.target === el && el.close()">
+  <button type="button" class="close" aria-label="Fermer" data-on:click="el.closest('dialog').close()">✕</button>
+  <h2>Comment ça marche ? <span aria-hidden="true">🧸</span></h2>
+  <p class="guide-sub">Touche un bouton de la peluche pour savoir à quoi il sert.</p>
+
+  <div class="guide-play">
+    <svg class="stick" viewBox="0 0 280 420" role="img" aria-label="La peluche, debout, avec ses boutons">
+      <rect x="70" y="24" width="140" height="350" rx="44" class="stick-body"/>
+      <rect x="81" y="35" width="118" height="328" rx="35" class="stick-face"/>
+
+      <!-- side button, middle of the right side -->
+      <g class="part" data-class="{on: $part == 'cote'}" data-on:click="$part = 'cote'">
+        <rect x="203" y="150" width="20" height="62" rx="9" class="btn-side"/>
+        <circle cx="250" cy="181" r="14" class="hotspot"/><text x="250" y="186" class="hotspot-t">2</text>
+      </g>
+      <!-- power button, left side, low -->
+      <g class="part" data-class="{on: $part == 'alim'}" data-on:click="$part = 'alim'">
+        <rect x="57" y="262" width="20" height="40" rx="9" class="btn-power"/>
+        <circle cx="30" cy="282" r="14" class="hotspot"/><text x="30" y="287" class="hotspot-t">3</text>
+      </g>
+      <!-- usb, bottom end -->
+      <g class="part" data-class="{on: $part == 'usb'}" data-on:click="$part = 'usb'">
+        <rect x="116" y="366" width="48" height="20" rx="8" class="usb"/>
+        <rect x="126" y="374" width="28" height="5" rx="2" class="usb-hole"/>
+        <circle cx="140" cy="408" r="14" class="hotspot"/><text x="140" y="413" class="hotspot-t">5</text>
+      </g>
+      <!-- screen -->
+      <g class="part" data-class="{on: $part == 'ecran'}" data-on:click="$part = 'ecran'">
+        <rect x="96" y="56" width="88" height="160" rx="14" class="screen"/>
+        <rect x="102" y="62" width="76" height="20" rx="7" class="screen-band"/>
+        <text x="140" y="77" class="screen-name">Ronron</text>
+        <circle cx="140" cy="122" r="22" class="screen-play"/>
+        <path d="M133 111 L151 122 L133 133 Z" fill="#fff"/>
+        <rect x="108" y="156" width="64" height="9" rx="4.5" class="screen-line"/>
+        <rect x="118" y="171" width="44" height="9" rx="4.5" class="screen-line soft"/>
+        <rect x="122" y="198" width="6" height="8" rx="2" class="screen-vol"/>
+        <rect x="131" y="194" width="6" height="12" rx="2" class="screen-vol"/>
+        <rect x="140" y="190" width="6" height="16" rx="2" class="screen-vol soft"/>
+        <rect x="149" y="186" width="6" height="20" rx="2" class="screen-vol soft"/>
+        <circle cx="30" cy="136" r="14" class="hotspot"/><text x="30" y="141" class="hotspot-t">4</text>
+      </g>
+      <!-- big front button, under the screen -->
+      <g class="part" data-class="{on: $part == 'gros'}" data-on:click="$part = 'gros'">
+        <rect x="104" y="246" width="72" height="72" rx="26" class="btn-big"/>
+        <text x="140" y="293" class="btn-big-t">♪</text>
+        <circle cx="140" cy="232" r="13" class="hotspot"/><text x="140" y="237" class="hotspot-t">1</text>
+      </g>
+    </svg>
+    <div class="guide-explain" aria-live="polite">
+      <div class="guide-chips" role="tablist">
+        <button type="button" data-class="{on: $part == 'gros'}" data-on:click="$part = 'gros'">1 · Gros bouton</button>
+        <button type="button" data-class="{on: $part == 'cote'}" data-on:click="$part = 'cote'">2 · Bouton du côté</button>
+        <button type="button" data-class="{on: $part == 'alim'}" data-on:click="$part = 'alim'">3 · Allumage</button>
+        <button type="button" data-class="{on: $part == 'ecran'}" data-on:click="$part = 'ecran'">4 · Écran</button>
+        <button type="button" data-class="{on: $part == 'usb'}" data-on:click="$part = 'usb'">5 · Prise</button>
+      </div>
+      <div class="explain" data-show="$part == 'gros'">
+        <h3>🎵 Le gros bouton, devant</h3>
+        <ul class="gestures">
+          <li><span class="g">👆 1 fois</span><span>Lecture ou pause.</span></li>
+          <li><span class="g">👆👆 2 fois</span><span>Son suivant.</span></li>
+          <li><span class="g">✋ 2 secondes</span><span>Bonne nuit : elle s'endort.</span></li>
+        </ul>
+      </div>
+      <div class="explain" data-show="$part == 'cote'" style="display: none">
+        <h3>🔊 Le bouton du côté droit</h3>
+        <ul class="gestures">
+          <li><span class="g">👆 1 fois</span><span>Plus fort. Après le plus fort, elle repart tout doux.</span></li>
+          <li><span class="g">👆👆 2 fois</span><span>Ce qu'elle entend, pour régler le réveil au bruit.</span></li>
+        </ul>
+      </div>
+      <div class="explain" data-show="$part == 'alim'" style="display: none">
+        <h3>⏻ Le bouton d'allumage, en bas à gauche</h3>
+        <ul class="gestures">
+          <li><span class="g">👆 1 fois</span><span>Allume. En s'allumant, elle prend ses nouveaux sons.</span></li>
+          <li><span class="g">👆👆 2 fois</span><span>Éteint tout de suite.</span></li>
+        </ul>
+      </div>
+      <div class="explain" data-show="$part == 'ecran'" style="display: none">
+        <h3>🖼️ L'écran</h3>
+        <ul class="gestures">
+          <li><span class="g">▶️ Au milieu</span><span>Le son qui joue, avec un anneau qui se remplit.</span></li>
+          <li><span class="g">🔁 ☀️</span><span>Un son en boucle devient violet ; un son pas de dodo a un soleil.</span></li>
+          <li><span class="g">🔋 En haut</span><span>Son nom et sa batterie.</span></li>
+          <li><span class="g">🌙 Tout seul</span><span>Il s'éteint vite, pour garder la batterie.</span></li>
+        </ul>
+      </div>
+      <div class="explain" data-show="$part == 'usb'" style="display: none">
+        <h3>🔌 La prise</h3>
+        <ul class="gestures">
+          <li><span class="g">⚡ Brancher</span><span>Pour la recharger, avec un câble USB-C.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</dialog>
+{{end}}

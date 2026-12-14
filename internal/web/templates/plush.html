@@ -1,0 +1,425 @@
+{{define "plush"}}{{template "head" .P.Name}}
+<body data-init="@get('/sse/peluche/{{.P.ID}}')" data-signals="{_dlg: false, _slot: 'liste', _tab: 'fichier'}">
+{{template "nav"}}
+<main class="plush">
+  {{template "plush-release" .}}
+  {{template "plush-head" .}}
+  {{template "plush-sons" .}}
+  {{template "plush-extras" .}}
+  {{template "plush-reglages" .}}
+  {{template "plush-siestes" .T}}
+  {{template "plush-carte" .}}
+  {{template "plush-forget" .}}
+</main>
+{{template "add-dialog" .}}
+{{template "faq-sons"}}
+{{template "faq-sieste"}}
+{{template "foot"}}
+</body>
+</html>
+{{end}}
+
+{{define "plush-live"}}
+{{template "plush-release" .}}
+{{template "plush-head" .}}
+{{template "plush-sons" .}}
+{{template "plush-extras" .}}
+{{template "plush-reglages" .}}
+{{template "plush-carte" .}}
+{{template "plush-forget" .}}
+{{template "dlg-free" .}}
+{{end}}
+
+{{define "plush-head"}}
+<section id="plush-head" class="hero">
+  <div class="hero-bear">
+    <button type="button" class="poke" title="Fais-moi un câlin !" data-on:click="window.ronronPoke(el)">
+      {{template "teddy" .P}}
+    </button>
+    <form id="form-couleur" class="colors" data-on:change="@post('/peluche/{{.P.ID}}/couleur', {contentType: 'form'})">
+      {{$c := .P.ColorName}}{{range colors}}
+      <label class="color fur-{{.}}" title="{{.}}"><input type="radio" name="couleur" value="{{.}}" {{if eq . $c}}checked{{end}}><span></span></label>
+      {{end}}
+    </form>
+  </div>
+  <div class="hero-text">
+    <form id="form-nom" class="name-form" data-on:submit="@post('/peluche/{{.P.ID}}/nom', {contentType: 'form'})">
+      <input class="name-input" name="nom" value="{{.P.Name}}" maxlength="40" aria-label="Nom de la peluche"
+             data-ignore-morph data-on:change="el.form.requestSubmit()">
+      <span class="pencil" aria-hidden="true">✏️</span>
+    </form>
+    {{template "speech" .P}}
+    {{template "belly-text" .P}}
+  </div>
+</section>
+{{end}}
+
+{{define "plush-sons"}}
+<section id="plush-sons" class="panel">
+  <div class="panel-head">
+    <h2><span aria-hidden="true">🎵</span> Ma ronde de sons {{template "help" "faq-sons"}}</h2>
+    <span class="muted">{{len .P.Sounds}} son{{if ne (len .P.Sounds) 1}}s{{end}} · {{dur .P.Total}}</span>
+  </div>
+  <ol class="ronde">
+    {{$pid := .P.ID}}{{$last := len .P.Sounds}}
+    {{range $i, $s := .P.Sounds}}
+    <li id="snd-{{.ID}}" class="pebble t{{tint $i}}{{if .Cocon}} cocon{{end}}{{if .NoNap}} nonap{{end}}" style="--r: {{wobble .Hash}}deg" draggable="true"
+        data-on:dragstart="evt.dataTransfer.setData('text/plain', el.id.slice(4)); el.classList.add('dragging')"
+        data-on:dragend="el.classList.remove('dragging')"
+        data-on:dragover__prevent="el.classList.add('over')"
+        data-on:dragleave="el.classList.remove('over')"
+        data-on:drop__prevent="el.classList.remove('over'); @post('/peluche/{{$pid}}/sons/' + evt.dataTransfer.getData('text/plain') + '/deplacer?vers={{$i}}')">
+      <button type="button" class="pebble-play" data-src="/api/sons/{{.Hash}}.mp3" data-preserve-attr="class"
+              title="Écouter « {{.Title}} »" data-on:click="window.ronronPlay(el)">
+        <span class="emoji" aria-hidden="true">{{emoji .Hash}}</span>
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <span class="pebble-num">{{add $i 1}}</span>
+      <button type="button" class="cocon-toggle" aria-pressed="{{if .Cocon}}true{{else}}false{{end}}"
+              title="En boucle : pour un bruit doux qui berce"
+              data-on:click="@post('/peluche/{{$pid}}/sons/{{.ID}}/cocon')">🔁</button>
+      <button type="button" class="nonap-toggle" aria-pressed="{{if .NoNap}}true{{else}}false{{end}}"
+              title="Pas de dodo : pour une comptine qu'on écoute"
+              data-on:click="@post('/peluche/{{$pid}}/sons/{{.ID}}/sansdodo')">☀️</button>
+      <span class="pebble-title">{{.Title}}</span>
+      {{if and .Cocon .NoNap}}<span class="cocon-tag">🔁☀️ sans fin</span>{{else if .Cocon}}<span class="cocon-tag">🔁 en boucle</span>{{else if .NoNap}}<span class="nonap-tag">☀️ pas de dodo</span>{{else}}<span class="pebble-meta"{{if .Author}} title="{{.Author}}"{{end}}>{{dur .Duration}}{{if .Author}}<span class="pebble-author"> · {{.Author}}</span>{{end}}</span>{{end}}
+      <span class="pebble-tools">
+        <button type="button" title="Avant" aria-label="Avant" {{if eq $i 0}}disabled{{end}}
+                data-on:click="@post('/peluche/{{$pid}}/sons/{{.ID}}/deplacer?vers={{add $i -1}}')">◀</button>
+        <button type="button" title="Après" aria-label="Après" {{if eq (add $i 1) $last}}disabled{{end}}
+                data-on:click="@post('/peluche/{{$pid}}/sons/{{.ID}}/deplacer?vers={{add $i 1}}')">▶</button>
+        <button type="button" class="bye" title="Retirer" aria-label="Retirer" data-title="{{.Title}}"
+                data-on:click="confirm('Retirer « ' + el.dataset.title + ' » ?') && @delete('/peluche/{{$pid}}/sons/{{.ID}}')">✕</button>
+      </span>
+    </li>
+    {{end}}
+    <li class="pebble add">
+      <button type="button" data-on:click="$_slot = 'liste'; $_tab = 'fichier'; $_dlg = true">
+        <span class="plus" aria-hidden="true">＋</span><span class="add-label">Ajouter<br>un son</span>
+      </button>
+    </li>
+  </ol>
+  {{if .P.Sounds}}
+  <p class="loop-hint"><span aria-hidden="true">↺</span> À la fin, on recommence{{if eq .P.Settings.Mode "aleatoire"}}, dans le désordre{{end}}. Glisse les galets pour changer l'ordre.</p>
+  {{end}}
+</section>
+{{end}}
+
+{{define "plush-extras"}}
+<section id="plush-extras" class="extras">
+  {{range .P.Extras}}
+  <div class="extra extra-{{.Slot}} {{if and .Sound .On}}on{{end}}">
+    <div class="extra-head">
+      <span class="extra-icon" aria-hidden="true">{{.Icon}}</span>
+      <div>
+        <h3>{{.Label}}</h3>
+        <p>{{.Help}}</p>
+      </div>
+      {{if .Sound}}
+      <label class="toggle" title="{{if .On}}Activé{{else}}Désactivé{{end}}">
+        <input type="checkbox" {{if .On}}checked{{end}} data-on:change="@post('/peluche/{{.PlushID}}/{{.Slot}}/bascule')">
+        <span class="knob"></span>
+      </label>
+      {{end}}
+    </div>
+    {{if .Sound}}
+    <div class="extra-sound">
+      <button type="button" class="play" data-src="/api/sons/{{.Sound.Hash}}.mp3" data-preserve-attr="class" title="Écouter" data-on:click="window.ronronPlay(el)">
+        <span class="ico-play">▶</span><span class="ico-stop">■</span>
+      </button>
+      <span class="extra-title">{{.Sound.Title}} <span class="muted">· {{dur .Sound.Duration}}</span></span>
+      <button type="button" class="soft" data-on:click="$_slot = '{{.Slot}}'; $_tab = 'micro'; $_dlg = true">Changer</button>
+      <button type="button" class="link" data-on:click="confirm('Retirer ce son ?') && @delete('/peluche/{{.PlushID}}/{{.Slot}}')">Retirer</button>
+    </div>
+    {{else}}
+    <button type="button" class="soft big" data-on:click="$_slot = '{{.Slot}}'; $_tab = 'micro'; $_dlg = true">🎙 Enregistrer ma voix</button>
+    {{end}}
+  </div>
+  {{end}}
+</section>
+{{end}}
+
+{{define "plush-reglages"}}
+<section id="plush-reglages" class="panel">
+  <div class="panel-head"><h2><span aria-hidden="true">🌙</span> Mes habitudes {{template "help" "faq-sieste"}}</h2></div>
+  {{with .P.Settings}}
+  <form id="form-reglages" class="habits" data-on:change="@post('/peluche/{{$.P.ID}}/reglages', {contentType: 'form'})">
+    <fieldset class="habit">
+      <legend>Ordre des sons</legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="mode" value="ordre" {{if eq .Mode "ordre"}}checked{{end}}><span>➡️ Dans l'ordre</span></label>
+        <label class="chip"><input type="radio" name="mode" value="aleatoire" {{if eq .Mode "aleatoire"}}checked{{end}}><span>🎲 Au hasard</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="habit">
+      <legend>Pause automatique</legend>
+      <div class="chips">
+        {{$p := .PauseAfter}}{{range pauseOptions}}
+        <label class="chip"><input type="radio" name="pause" value="{{.}}" {{if eq . $p}}checked{{end}}><span>{{if eq . 0}}🌞 Jamais{{else}}{{.}} min{{end}}</span></label>
+        {{end}}
+      </div>
+    </fieldset>
+
+    <fieldset class="habit" {{if eq .PauseAfter 0}}disabled{{end}}>
+      <legend>Puis dodo (extinction) après</legend>
+      <div class="chips">
+        {{$e := .ShutdownAfter}}{{range shutdownOptions}}
+        <label class="chip"><input type="radio" name="extinction" value="{{.}}" {{if eq . $e}}checked{{end}}><span>{{.}} min</span></label>
+        {{end}}
+      </div>
+    </fieldset>
+
+    <fieldset class="habit" {{if eq .PauseAfter 0}}disabled{{end}}>
+      <legend>Pendant la pause, si ça fait du bruit</legend>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="bruit" value="non" {{if eq .NoiseWake "non"}}checked{{end}}><span>🙉 Rien</span></label>
+        <label class="chip"><input type="radio" name="bruit" value="gros" {{if eq .NoiseWake "gros"}}checked{{end}}><span>🔔 Très gros bruits</span></label>
+        <label class="chip"><input type="radio" name="bruit" value="moyen" {{if eq .NoiseWake "moyen"}}checked{{end}}><span>📣 Pleurs, appels</span></label>
+        <label class="chip"><input type="radio" name="bruit" value="petit" {{if eq .NoiseWake "petit"}}checked{{end}}><span>👂 Petits bruits</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="habit">
+      <legend>Quand il ne se passe rien, je m'éteins après</legend>
+      <div class="chips">
+        {{$i := .IdleOff}}{{range idleOptions}}
+        <label class="chip"><input type="radio" name="inactif" value="{{.}}" {{if eq . $i}}checked{{end}}><span>{{.}} min</span></label>
+        {{end}}
+      </div>
+    </fieldset>
+  </form>
+  <p class="story">
+    {{if eq .PauseAfter 0}}🌞 Je joue mes sons sans jamais m'arrêter. ⏸️ Si on me met en pause avec le bouton, je m'éteins au bout de <b class="val">{{.IdleOff}} min</b>.
+    {{else}}🎶 Je joue <b class="val">{{.PauseAfter}} min</b>, puis je baisse doucement le son et je fais une pause.
+    {{if ne .NoiseWake "non"}}👂 Si j'entends <b class="val">{{if eq .NoiseWake "gros"}}un très gros bruit{{else if eq .NoiseWake "moyen"}}un pleur ou un appel{{else}}un petit bruit{{end}}</b> dans les <b class="val">{{.ShutdownAfter}} min</b> suivantes, je reprends.{{end}}
+    {{if eq .NoiseWake "non"}}😴 Après <b class="val">{{.ShutdownAfter}} min</b> de pause, je m'endors.{{else}}😴 Sinon, je m'endors.{{end}}
+    ⏸️ Mise en pause avec le bouton, je m'éteins au bout de <b class="val">{{.IdleOff}} min</b>.{{end}}
+  </p>
+  {{end}}
+</section>
+{{end}}
+
+{{/* Naps and noise wakes, a week at a time, newest day first. Each day is
+     a strip from midnight to midnight. Expects a timelineView. */}}
+{{define "plush-siestes"}}
+<section id="plush-siestes" class="panel">
+  <div class="panel-head">
+    <h2><span aria-hidden="true">😴</span> Siestes et réveils {{template "help" "faq-sieste"}}</h2>
+    <span class="muted">{{.Summary}}</span>
+  </div>
+  {{if .Empty}}
+  <p class="muted">Rien de noté pour l'instant.</p>
+  {{else}}
+  <div class="week">
+    <button type="button" class="week-arrow" title="La semaine d'avant" aria-label="La semaine d'avant" {{if not .Older}}disabled{{end}}
+            data-on:click="@get('/peluche/{{.PlushID}}/siestes?semaine={{add .Week 1}}')">‹</button>
+    <div class="week-days">
+      {{$pid := .PlushID}}{{$week := .Week}}
+      {{range .Pills}}
+      <button type="button" class="day-pill{{if .Selected}} on{{end}}{{if .Today}} today{{end}}{{if not .Naps}} quiet{{end}}"
+              aria-pressed="{{if .Selected}}true{{else}}false{{end}}"
+              data-on:click="@get('/peluche/{{$pid}}/siestes?semaine={{$week}}&jour={{.Date}}')">
+        <span class="day-name">{{.Name}}</span>
+        <span class="day-num">{{.Num}}</span>
+        <span class="day-counts">{{if .Naps}}😴 {{.Naps}}{{if .Wakes}}<span class="day-wakes"> · 🔔 {{.Wakes}}</span>{{end}}{{else}}·{{end}}</span>
+      </button>
+      {{end}}
+    </div>
+    <button type="button" class="week-arrow" title="La semaine d'après" aria-label="La semaine d'après" {{if eq .Week 0}}disabled{{end}}
+            data-on:click="@get('/peluche/{{.PlushID}}/siestes?semaine={{add .Week -1}}')">›</button>
+  </div>
+  <p class="week-range muted small">{{.Range}}</p>
+
+  <h3 class="nap-day-title">{{.Day}}</h3>
+  {{if .Rows}}
+  <div class="nap-zoom" aria-hidden="true">
+    <div class="nap-strip">
+      {{range .Bars}}<span class="nap-bar{{if .Unknown}} unknown{{end}}" style="left: {{.Left}}%; width: {{.Width}}%" title="{{.Title}}">{{if .Woken}}<span class="nap-dot"></span>{{end}}</span>{{end}}
+    </div>
+    <div class="nap-ticks">{{range .Ticks}}<i style="left: {{.Left}}%">{{.Label}}</i>{{end}}</div>
+  </div>
+  <ul class="nap-list">
+    {{range .Rows}}
+    <li>
+      <span class="nap-when"><span aria-hidden="true">😴</span> {{.From}} → {{.To}}</span>
+      {{if .Length}}<span class="nap-length">{{.Length}}</span>{{end}}
+      <span class="nap-how"><span aria-hidden="true">{{.Icon}}</span> {{.How}}</span>
+    </li>
+    {{end}}
+  </ul>
+  {{else}}
+  <p class="muted">Pas de sieste ce jour-là.</p>
+  {{end}}
+  {{end}}
+</section>
+{{end}}
+
+{{/* What the plush told at its last sync: its homes and its server. */}}
+{{/* A little "?" that opens a FAQ sheet: the page stays light. */}}
+{{define "help"}}<button type="button" class="help-dot" title="Comment ça marche ?" aria-label="Comment ça marche ?" data-on:click="document.getElementById('{{.}}').showModal()">?</button>{{end}}
+
+{{define "plush-carte"}}
+<section id="plush-carte" class="panel">
+  <div class="panel-head"><h2><span aria-hidden="true">🪪</span> Ce que je sais</h2>
+    <span class="muted">{{if .P.LastSeen.IsZero}}jamais vue{{else}}dit à ma dernière synchro, {{ago .P.LastSeen}}{{end}}</span></div>
+  <dl class="facts">
+    <div>
+      <dt>🏡 Mes maisons <span class="muted">(mes Wi-Fi)</span></dt>
+      <dd>{{if .P.Wifis}}<ul class="homes">
+        {{range .P.Wifis}}<li{{if eq . $.P.Network}} class="here" title="C'est par ce Wi-Fi que je suis passée la dernière fois"{{end}}>{{if eq . $.P.Network}}📍 {{end}}{{.}}</li>{{end}}
+      </ul>{{else}}<span class="muted">Je ne l'ai pas encore dit. Rallume-moi pour que je le raconte.</span>{{end}}</dd>
+    </div>
+    <div>
+      <dt>🖥️ Mon serveur Ronron</dt>
+      <dd>{{with server}}{{if eq $.P.ServerOf .ID}}<strong>{{.Name}}</strong>, celui-ci <span class="muted">· <code>{{.ID}}</code></span>
+        {{else if $.P.ServerOf}}<code>{{$.P.ServerOf}}</code> <span class="muted">(pas celui-ci)</span>
+        {{else}}<span class="muted">Je ne l'ai pas encore dit. Rallume-moi pour que je le raconte.</span>{{end}}{{end}}</dd>
+    </div>
+    <div>
+      <dt>🔧 Pour les grands</dt>
+      <dd class="muted small"><code>{{.P.ID}}</code>{{if .P.LastIP}} · {{.P.LastIP}}{{end}}{{if .P.Firmware}} · firmware {{.P.Firmware}}{{end}}</dd>
+    </div>
+  </dl>
+</section>
+{{end}}
+
+{{/* A release waits for the plush's next start: it is shown until then. */}}
+{{define "plush-release"}}
+<section id="plush-release" class="release{{if .P.Releasing}} on{{end}}">
+  {{if .P.Releasing}}
+  <span class="release-icon" aria-hidden="true">🕊️</span>
+  <div>
+    <h2>Libération demandée {{ago .P.ReleaseAsked}}</h2>
+    <p>Elle ne le saura qu'à son <strong>prochain démarrage</strong> près du Wi-Fi : elle effacera alors ses sons et ses réglages, et disparaîtra de cette page. Elle garde ses Wi-Fi, et ne reviendra plus jamais sur ce serveur Ronron, sauf si on l'allume en tenant son gros bouton.</p>
+    <div class="release-actions">
+      <button type="button" class="soft" data-on:click="@post('/peluche/{{.P.ID}}/garder')">💚 Finalement, je la garde</button>
+      <button type="button" class="link" data-on:click="confirm('L\'effacer d\'ici tout de suite, sans attendre qu\'elle redémarre ? Elle ne sera pas libérée : si elle revient, elle réapparaîtra comme une nouvelle peluche, vide.') && @delete('/peluche/{{.P.ID}}')">Elle ne reviendra jamais : l'effacer d'ici</button>
+    </div>
+  </div>
+  {{end}}
+</section>
+{{end}}
+
+{{define "plush-forget"}}
+<p id="plush-forget" class="forget">
+  {{if not .P.Releasing}}
+  <button type="button" class="link" data-on:click="confirm('Libérer cette peluche ? Elle effacera ses sons à son prochain démarrage et pourra rejoindre un autre serveur Ronron.') && @post('/peluche/{{.P.ID}}/liberer')">🕊️ Libérer cette peluche</button>
+  {{end}}
+</p>
+{{end}}
+
+{{define "dlg-free"}}
+<p id="dlg-free" class="dlg-free">Encore <strong>{{dur .P.Remaining}}</strong> de place dans le ventre de {{.P.Name}}</p>
+{{end}}
+
+{{define "add-dialog"}}
+<dialog id="ajout" class="sheet"
+        data-effect="$_dlg ? (el.open || window.ronronOpen(el)) : (el.open && el.close())"
+        data-on:close="$_dlg = false; window.ronronClosed(el)">
+  <button type="button" class="close" aria-label="Fermer" data-on:click="$_dlg = false">✕</button>
+  <h2 data-text="{liste: 'Un nouveau son !', accueil: 'Son de bonjour', sortie: 'Son de bonne nuit'}[$_slot]">Un nouveau son !</h2>
+  {{template "dlg-free" .}}
+
+  <div class="choices" role="tablist">
+    <button type="button" role="tab" class="choice c-file" data-class:active="$_tab == 'fichier'" data-on:click="$_tab = 'fichier'">
+      <span class="choice-icon" aria-hidden="true">📁</span><span>Un fichier</span>
+    </button>
+    <button type="button" role="tab" class="choice c-search" data-class:active="$_tab == 'internet'" data-on:click="$_tab = 'internet'">
+      <span class="choice-icon" aria-hidden="true">🔎</span><span>Sur internet</span>
+    </button>
+    <button type="button" role="tab" class="choice c-mic" data-class:active="$_tab == 'micro'" data-on:click="$_tab = 'micro'">
+      <span class="choice-icon" aria-hidden="true">🎙</span><span>Ma voix</span>
+    </button>
+  </div>
+
+  <div class="tab-panel" data-show="$_tab == 'fichier'">
+    <form id="form-fichier" enctype="multipart/form-data" data-indicator:_up-file
+          data-on:submit="@post('/peluche/{{.P.ID}}/ajout', {contentType: 'form'})">
+      <input type="hidden" name="slot" data-attr:value="$_slot">
+      <label class="drop">
+        <span class="drop-icon" aria-hidden="true">🎵</span>
+        <span class="drop-text">Touche ici pour choisir un son</span>
+        <span class="muted small">MP3, WAV, OGG ou FLAC</span>
+        <input type="file" name="fichier" accept="audio/*,.mp3,.wav,.ogg,.flac" required data-attr:multiple="$_slot == 'liste'"
+               data-on:change="el.closest('.drop').querySelector('.drop-text').textContent = el.files.length > 1 ? el.files.length + ' sons choisis' : (el.files[0]?.name || 'Touche ici pour choisir un son')">
+      </label>
+      <input type="text" name="titre" placeholder="Son nom (facultatif)" maxlength="60">
+      <button type="submit" class="big-go" data-attr:disabled="$_upFile">
+        <span data-show="!$_upFile">Ajouter ✨</span><span data-show="$_upFile">Je le prépare…</span>
+      </button>
+    </form>
+  </div>
+
+  <div class="tab-panel" data-show="$_tab == 'internet'">
+    <form id="form-net" class="net-search" data-indicator:_searching
+          data-on:submit="el.elements.page.value = 1; @post('/peluche/{{.P.ID}}/internet/recherche', {contentType: 'form'})">
+      <div class="search">
+        <input type="search" name="q" placeholder="berceuse, rain, birds…" aria-label="Chercher un son">
+        <button type="submit" class="round-go" aria-label="Chercher" data-attr:disabled="$_searching">🔎</button>
+      </div>
+      <div class="chips kinds" data-on:change="evt.target.form.q.value && evt.target.form.requestSubmit()">
+        <label class="chip"><input type="radio" name="type" value="" checked><span>✨ Tout</span></label>
+        <label class="chip"><input type="radio" name="type" value="musique"><span>🎵 Musique</span></label>
+        <label class="chip"><input type="radio" name="type" value="bruits"><span>🌧️ Bruits</span></label>
+      </div>
+      <input type="hidden" name="page" value="1">
+    </form>
+    <div class="suggest">
+      {{range suggestions}}<button type="button" class="chip-btn" data-on:click="const f = document.getElementById('form-net'); f.elements.q.value = '{{.Query}}'; f.querySelector('input[name=type][value=\'{{.Kind}}\']').checked = true; f.requestSubmit()">{{.Label}}</button>{{end}}
+    </div>
+    <p class="muted small tip">Astuce : les mots en anglais trouvent plus de sons (rain, birds, lullaby…).</p>
+    <p class="working" data-show="$_searching">Je cherche… 🔭</p>
+    <div id="net-results"></div>
+  </div>
+
+  <div class="tab-panel" data-show="$_tab == 'micro'">
+    <form id="form-micro" enctype="multipart/form-data" data-indicator:_up-rec
+          data-on:submit="@post('/peluche/{{.P.ID}}/ajout', {contentType: 'form'})">
+      <input type="hidden" name="slot" data-attr:value="$_slot">
+      <input type="hidden" name="source" value="enregistrement">
+      <ronron-recorder></ronron-recorder>
+      <input type="text" name="titre" placeholder="Son nom, par ex. « Bonjour mon cœur »" maxlength="60">
+      <button type="submit" class="big-go" data-attr:disabled="$_upRec">
+        <span data-show="!$_upRec">Ajouter ✨</span><span data-show="$_upRec">Je le prépare…</span>
+      </button>
+    </form>
+  </div>
+</dialog>
+{{end}}
+
+{{define "net-results"}}
+<div id="net-results">
+  {{if .Error}}<p class="oops">{{.Error}}</p>{{end}}
+  {{if .Results}}
+  <ul class="fs-list">
+    {{range $i, $r := .Results}}
+    <li class="fs-item t{{tint $i}}">
+      <button type="button" class="play" data-src="{{.URL}}" data-preserve-attr="class" title="Écouter" data-on:click="window.ronronPlay(el)">
+        <span class="ico-play">▶</span><span class="ico-stop">■</span>
+      </button>
+      <span class="fs-text">
+        <strong>{{.Title}}</strong>
+        <span class="muted small">{{if .Duration}}{{dur .Seconds}} · {{end}}{{if eq .Source "jamendo"}}🎵{{else}}🌿{{end}} {{.Creator}}</span>
+      </span>
+      {{if .Fits}}
+      <button type="button" class="take" title="Ajouter" data-indicator="_net{{$i}}" data-attr:disabled="$_net{{$i}}"
+              data-on:click="@post('/peluche/{{$.ID}}/internet/ajout/{{.ID}}?slot=' + $_slot)">
+        <span data-show="!$_net{{$i}}">＋</span><span data-show="$_net{{$i}}" class="spin">✦</span>
+      </button>
+      {{else}}
+      <span class="too-big" title="Pas assez de place">trop long</span>
+      {{end}}
+    </li>
+    {{end}}
+  </ul>
+  <div class="pager">
+    {{if gt .Page 1}}<button type="button" class="soft" data-on:click="const f = document.getElementById('form-net'); f.elements.page.value = {{add .Page -1}}; @post('/peluche/{{.ID}}/internet/recherche', {contentType: 'form', selector: '#form-net'})">← Avant</button>{{end}}
+    {{if .More}}<button type="button" class="soft" data-on:click="const f = document.getElementById('form-net'); f.elements.page.value = {{add .Page 1}}; @post('/peluche/{{.ID}}/internet/recherche', {contentType: 'form', selector: '#form-net'})">Encore →</button>{{end}}
+  </div>
+  {{else if and .Query (not .Error)}}
+  <p class="oops">Rien trouvé pour « {{.Query}} »… Essaie un autre mot, en anglais il y a plus de choix (« lullaby », « rain »).</p>
+  {{end}}
+  <p class="muted small credit">Sons libres trouvés grâce à <a href="https://openverse.org" target="_blank" rel="noopener">Openverse</a> (Jamendo, Freesound, Wikimedia).</p>
+</div>
+{{end}}
